@@ -1,0 +1,789 @@
+<title>Airo Expert Build Contest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* Layout: analytics dashboard — header + kpi row + weekly chart + dept section */
+:root {
+  --ess:     #0b7285;
+  --prem:    #5f3dc4;
+  --pos:     #059669;
+  --neg:     #c92a2a;
+  --contest: #d97706;
+
+  --bg:      #f0f4f8;
+  --surface: #ffffff;
+  --surface2:#f4f7fa;
+  --ink:     #0f1f30;
+  --ink2:    #3d5166;
+  --ink3:    #64748b;
+  --border:  #e2e8ef;
+  --shadow:  0 1px 3px rgba(15,31,48,.08), 0 1px 2px rgba(15,31,48,.04);
+  --hdr-bg:  #0b1f30;
+  --hdr-fg:  #e8f4ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:      #09141f;
+    --surface: #122030;
+    --surface2:#0d1826;
+    --ink:     #e4f0fc;
+    --ink2:    #94aec6;
+    --ink3:    #5c7a96;
+    --border:  #1b3148;
+    --shadow:  0 1px 3px rgba(0,0,0,.35);
+    --hdr-bg:  #071320;
+    --hdr-fg:  #e8f4ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:      #09141f;
+  --surface: #122030;
+  --surface2:#0d1826;
+  --ink:     #e4f0fc;
+  --ink2:    #94aec6;
+  --ink3:    #5c7a96;
+  --border:  #1b3148;
+  --shadow:  0 1px 3px rgba(0,0,0,.35);
+  --hdr-bg:  #071320;
+  --hdr-fg:  #e8f4ff;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ── HEADER ─────────────────── */
+.hdr {
+  background: var(--hdr-bg);
+  color: var(--hdr-fg);
+  padding-block: 1.125rem;
+  padding-left:  max(20px, env(safe-area-inset-left,  0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.hdr-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.hdr-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.375rem;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.hdr-sub {
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  opacity: 0.72;
+}
+.live-badge {
+  display: inline-block;
+  background: var(--contest);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.1em 0.45em;
+  border-radius: 999px;
+  vertical-align: middle;
+  margin-left: 0.5rem;
+}
+.theme-btn {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 6px;
+  color: var(--hdr-fg);
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0.3rem 0.7rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+.theme-btn:hover { background: rgba(255,255,255,.18); }
+
+/* ── PAGE BODY ──────────────── */
+.body-wrap {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding-block: 1.5rem;
+  padding-left:  max(20px, env(safe-area-inset-left,  0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ── KPI GRID ───────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.125rem 0.875rem;
+  box-shadow: var(--shadow);
+}
+.kpi-lbl {
+  font-size: 0.6625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 0.3rem;
+}
+.kpi-val {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.325rem;
+}
+.kpi-sub {
+  font-size: 0.725rem;
+  color: var(--ink3);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+.up   { color: var(--pos);     font-weight: 600; }
+.down { color: var(--neg);     font-weight: 600; }
+
+/* ── CARD ───────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 1rem;
+}
+
+/* ── CHARTS ─────────────────── */
+.weekly-wrap { position: relative; height: 260px; }
+
+/* ── LEGEND ─────────────────── */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.75rem;
+  font-size: 0.725rem;
+  color: var(--ink2);
+}
+.leg {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ── DEPT SECTION ───────────── */
+.dept-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.55fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 860px) { .dept-grid { grid-template-columns: 1fr; } }
+
+.section-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 0.5rem;
+}
+.chart-col { min-width: 0; }
+
+/* ── TABLE ──────────────────── */
+.tscroll {
+  overflow-x: auto;
+  min-width: 0;
+  max-height: 520px;
+  overflow-y: auto;
+}
+.tscroll::-webkit-scrollbar { width: 5px; height: 5px; }
+.tscroll::-webkit-scrollbar-track { background: transparent; }
+.tscroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+thead { position: sticky; top: 0; z-index: 2; }
+th {
+  background: var(--surface);
+  text-align: left;
+  padding: 0.5rem 0.625rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+th:hover { color: var(--ink2); }
+th.sa::after { content: " ↑"; color: var(--ess); }
+th.sd::after { content: " ↓"; color: var(--ess); }
+td {
+  padding: 0.4rem 0.625rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td     { background: var(--surface2); }
+.num { text-align: right; }
+.dn  { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── BADGES ─────────────────── */
+.badge {
+  display: inline-block;
+  padding: 0.1em 0.42em;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+.badge-up   { background: rgba(5,150,105,.12);  color: var(--pos); }
+.badge-down { background: rgba(201,42,42,.1);   color: var(--neg); }
+.badge-new  { background: rgba(11,114,133,.12); color: var(--ess); }
+.badge-na   { background: transparent; color: var(--ink3); }
+
+.rank { display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px; border-radius: 50%; font-size: 0.6rem; font-weight: 700; margin-right: 0.3rem; flex-shrink: 0; }
+.r1 { background: #d97706; color: #fff; }
+.r2 { background: #94a3b8; color: #fff; }
+.r3 { background: #78350f; color: #fff; }
+
+/* ── NOTE ───────────────────── */
+.note {
+  font-size: 0.7rem;
+  color: var(--ink3);
+  margin-top: 1rem;
+  line-height: 1.65;
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+}
+/* ── OCT LIFT ─────────────────── */
+.oct-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: .75rem; }
+@media (max-width: 600px) { .oct-grid { grid-template-columns: 1fr; } }
+.oct-tile { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; text-align: center; }
+.oct-tile-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-bottom: .4rem; }
+.oct-tile-label { font-size: .72rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink3); margin-bottom: .3rem; }
+.oct-tile-pct { font-family: 'Space Grotesk', sans-serif; font-size: 2.4rem; font-weight: 700; line-height: 1.1; }
+.oct-tile-pct.up { color: var(--pos); }
+.oct-tile-pct.down { color: var(--neg); }
+.oct-tile-detail { font-size: .75rem; color: var(--ink2); margin-top: .35rem; }
+.oct-compare-wrap { position: relative; height: 180px; margin-top: 1.25rem; }
+</style>
+
+<!-- ═══════════════════════════════════════════ HEADER -->
+<header class="hdr">
+  <div class="hdr-inner">
+    <div>
+      <h1 class="hdr-title">Airo Expert Build Contest<span class="live-badge">Live</span></h1>
+      <p class="hdr-sub">Essentials &amp; Premium · All departments excl. Professional Services 2 &amp; 3 · C3-attributed sales · Nov 1 – Dec 6, 2026</p>
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle theme</button>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════ BODY -->
+<div class="body-wrap">
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-lbl">Contest Units</div>
+      <div class="kpi-val">869</div>
+      <div class="kpi-sub"><span class="up">+41%</span> vs Oct avg/wk</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Weekly Pace</div>
+      <div class="kpi-val">174</div>
+      <div class="kpi-sub">units/wk &middot; Oct was 124/wk</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Contest GCR</div>
+      <div class="kpi-val">$938K</div>
+      <div class="kpi-sub"><span class="up">+24%</span> vs Oct avg/wk GCR</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Best Week</div>
+      <div class="kpi-val">224</div>
+      <div class="kpi-sub">units &middot; week of Nov 30</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Premium Mix</div>
+      <div class="kpi-val">23%</div>
+      <div class="kpi-sub">204 Premium &middot; 665 Essentials</div>
+    </div>
+  </div>
+
+  <!-- October Lift -->
+  <div class="card">
+    <div class="card-title">October vs. November <span style="font-weight:400;color:var(--ink3);font-size:.8rem;margin-left:.4rem">weekly avg units · 4 Oct weeks vs. 5 Nov weeks</span></div>
+    <div class="oct-grid" id="octGrid"></div>
+    <div class="oct-compare-wrap"><canvas id="octChart"></canvas></div>
+    <p class="note">October: Oct 5 – Oct 26 (4 weeks). November: Nov 1 – Dec 6 (5 weeks). Lift = (Nov weekly avg &minus; Oct weekly avg) &divide; Oct weekly avg.</p>
+  </div>
+
+  <!-- Weekly trend -->
+  <div class="card">
+    <div class="card-title">Weekly Units — Pre-contest Ramp vs. Contest Period</div>
+    <div class="weekly-wrap"><canvas id="weeklyChart"></canvas></div>
+    <div class="legend">
+      <div class="leg"><span class="swatch" style="background:#0b7285"></span>Essentials (contest)</div>
+      <div class="leg"><span class="swatch" style="background:#5f3dc4"></span>Premium (contest)</div>
+      <div class="leg"><span class="swatch" style="background:rgba(11,114,133,.32)"></span>Essentials (pre)</div>
+      <div class="leg"><span class="swatch" style="background:rgba(95,61,196,.32)"></span>Premium (pre)</div>
+      <div class="leg"><span class="swatch" style="background:rgba(217,119,6,.18);border:1px dashed #d97706"></span>Contest period</div>
+    </div>
+  </div>
+
+  <!-- Dept section -->
+  <div class="card">
+    <div class="card-title">Department Performance</div>
+    <div class="dept-grid">
+      <div class="chart-col">
+        <div class="section-label">Contest units (top 15 depts)</div>
+        <div style="position:relative"><canvas id="deptChart"></canvas></div>
+      </div>
+      <div>
+        <div class="section-label">All departments &nbsp;·&nbsp; click column to sort</div>
+        <div class="tscroll">
+          <table id="dtbl">
+            <thead>
+              <tr>
+                <th data-col="d" data-type="s">Department</th>
+                <th data-col="oct" data-type="n" class="num">Oct</th>
+                <th data-col="c"   data-type="n" class="num sd">Contest</th>
+                <th data-col="ess" data-type="n" class="num">Ess</th>
+                <th data-col="prem" data-type="n" class="num">Prem</th>
+                <th data-col="c_gcr" data-type="n" class="num">GCR</th>
+                <th data-col="lift" data-type="n" class="num">Lift</th>
+              </tr>
+            </thead>
+            <tbody id="dtbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      <strong>October</strong>: Oct 1 – Oct 31, 2026 (4 weeks). <strong>November</strong>: Nov 1 – Dec 6, 2026 (5 weeks).
+      Lift % compares November weekly avg (Nov units ÷ 5) to October weekly avg (Oct units ÷ 4).
+      Departments with &lt;5 October units labeled <strong>NEW</strong>.
+      Source: <code>dna_approved.bill_line</code>, c3_bill_flag = true.
+    </p>
+  </div>
+
+</div>
+
+<script>
+/* ═══════════════ DATA ═════════════════════════════════════ */
+const WEEKLY = [
+  {w:"Sep 7",  ess:2,   prem:2,  gcr:0,       contest:false},
+  {w:"Sep 14", ess:7,   prem:0,  gcr:4476,    contest:false},
+  {w:"Sep 21", ess:39,  prem:13, gcr:52828,   contest:false},
+  {w:"Sep 28", ess:59,  prem:28, gcr:103304,  contest:false},
+  {w:"Oct 5",  ess:81,  prem:30, gcr:131353,  contest:false},
+  {w:"Oct 12", ess:76,  prem:36, gcr:142721,  contest:false},
+  {w:"Oct 19", ess:92,  prem:35, gcr:152440,  contest:false},
+  {w:"Oct 26", ess:102, prem:43, gcr:177896,  contest:false},
+  {w:"Nov 2",  ess:123, prem:40, gcr:186934,  contest:true},
+  {w:"Nov 9",  ess:133, prem:43, gcr:194754,  contest:true},
+  {w:"Nov 16", ess:139, prem:37, gcr:189068,  contest:true},
+  {w:"Nov 23", ess:100, prem:30, gcr:134162,  contest:true},
+  {w:"Nov 30", ess:170, prem:54, gcr:233187,  contest:true},
+];
+
+const RAW = [
+  {d:"Inbound Sales III",         oct:237, c:454, c_gcr:513535, ess:340, prem:114},
+  {d:"Inbound Sales II",          oct:105, c:106, c_gcr:114182, ess:82,  prem:24},
+  {d:"Outbound Sales",            oct:70,  c:83,  c_gcr:88851,  ess:71,  prem:12},
+  {d:"Specialty Sales II",        oct:20,  c:40,  c_gcr:43146,  ess:34,  prem:6},
+  {d:"C3 Project Group",          oct:41,  c:28,  c_gcr:33304,  ess:19,  prem:9},
+  {d:"CDT Canada",                oct:6,   c:27,  c_gcr:26071,  ess:23,  prem:4},
+  {d:"Professional Services",     oct:15,  c:27,  c_gcr:20449,  ess:13,  prem:14},
+  {d:"Inbound Sales I",           oct:11,  c:21,  c_gcr:22008,  ess:18,  prem:3},
+  {d:"Specialty Sales III",       oct:13,  c:19,  c_gcr:25325,  ess:13,  prem:6},
+  {d:"Specialty Sales I",         oct:6,   c:14,  c_gcr:14497,  ess:12,  prem:2},
+  {d:"Website Security Support",  oct:0,   c:7,   c_gcr:6381,   ess:7,   prem:0},
+  {d:"Svcs CS Retention+Escl",    oct:2,   c:7,   c_gcr:0,      ess:5,   prem:2},
+  {d:"Inbound Sales",             oct:2,   c:6,   c_gcr:6253,   ess:5,   prem:1},
+  {d:"Messaging - General",       oct:0,   c:5,   c_gcr:4521,   ess:5,   prem:0},
+  {d:"Hybrid UK and IE",          oct:2,   c:4,   c_gcr:1804,   ess:4,   prem:0},
+  {d:"INTL ENG SPECIALTY",        oct:1,   c:4,   c_gcr:4908,   ess:3,   prem:1},
+  {d:"INTL ENG IB I",             oct:1,   c:4,   c_gcr:3695,   ess:4,   prem:0},
+  {d:"WDS OBAM General",          oct:0,   c:3,   c_gcr:0,      ess:2,   prem:1},
+  {d:"WDS OBAM Commerce",         oct:0,   c:3,   c_gcr:0,      ess:0,   prem:3},
+  {d:"Email Support",             oct:0,   c:2,   c_gcr:1783,   ess:2,   prem:0},
+  {d:"INTL ENG IB II",            oct:0,   c:2,   c_gcr:3190,   ess:1,   prem:1},
+  {d:"Messaging - Hosting",       oct:0,   c:1,   c_gcr:2300,   ess:0,   prem:1},
+  {d:"Inbound Support",           oct:5,   c:1,   c_gcr:900,    ess:1,   prem:0},
+  {d:"The Ranch",                 oct:0,   c:1,   c_gcr:1000,   ess:1,   prem:0},
+  {d:"Premier Services - Gold",   oct:1,   c:0,   c_gcr:0,      ess:0,   prem:0},
+  {d:"WDS Coverage",              oct:1,   c:0,   c_gcr:0,      ess:0,   prem:0},
+  {d:"Inbound Sales I OJT",       oct:1,   c:0,   c_gcr:0,      ess:0,   prem:0},
+  {d:"Products",                  oct:0,   c:0,   c_gcr:0,      ess:0,   prem:0},
+];
+
+const OCT_WKS = 4, CON_WKS = 5;
+
+const DEPTS = RAW.map((r, i) => {
+  const octWk = r.oct / OCT_WKS;
+  const cWk   = r.c   / CON_WKS;
+  let lift = null, liftType = "new";
+  if (r.c === 0 && r.oct > 0) {
+    lift = -100; liftType = "down";
+  } else if (r.oct >= 5) {
+    lift = ((cWk - octWk) / octWk) * 100;
+    liftType = lift >= 0 ? "up" : "down";
+  }
+  return { ...r, octWk, cWk, lift, liftType, origRank: i + 1 };
+});
+
+/* ═══════════════ THEME ════════════════════════════════════ */
+function toggleTheme() {
+  const r = document.documentElement;
+  const cur = r.getAttribute("data-theme");
+  if (!cur) {
+    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    r.setAttribute("data-theme", dark ? "light" : "dark");
+  } else {
+    r.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+  }
+  redrawCharts();
+}
+
+function cssVar(v) {
+  return getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+}
+
+/* ═══════════════ WEEKLY CHART ══════════════════════════════ */
+let wChart, dChart, octChart;
+
+const contestShadePlugin = {
+  id: "contestShade",
+  beforeDraw(chart) {
+    const { ctx, chartArea, scales } = chart;
+    if (!scales.x) return;
+    const x0 = scales.x.getPixelForValue(7.5);
+    if (!x0 || x0 >= chartArea.right) return;
+    ctx.save();
+    ctx.fillStyle = "rgba(217,119,6,0.07)";
+    ctx.fillRect(x0, chartArea.top, chartArea.right - x0, chartArea.bottom - chartArea.top);
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = "#d97706";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x0, chartArea.top);
+    ctx.lineTo(x0, chartArea.bottom);
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = "#d97706";
+    ctx.font = "600 10px Inter, system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Contest →", x0 + 5, chartArea.top + 14);
+    ctx.restore();
+  }
+};
+
+function buildWeeklyChart() {
+  const ctx = document.getElementById("weeklyChart").getContext("2d");
+  wChart = new Chart(ctx, {
+    type: "bar",
+    plugins: [contestShadePlugin],
+    data: {
+      labels: WEEKLY.map(w => w.w),
+      datasets: [
+        {
+          label: "Essentials",
+          data: WEEKLY.map(w => w.ess),
+          backgroundColor: WEEKLY.map(w => w.contest ? "#0b7285" : "rgba(11,114,133,0.3)"),
+          stack: "u",
+        },
+        {
+          label: "Premium",
+          data: WEEKLY.map(w => w.prem),
+          backgroundColor: WEEKLY.map(w => w.contest ? "#5f3dc4" : "rgba(95,61,196,0.3)"),
+          stack: "u",
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: items => "Week of " + items[0].label,
+            afterBody: items => {
+              const i = items[0].dataIndex;
+              const total = WEEKLY[i].ess + WEEKLY[i].prem;
+              const gcr = WEEKLY[i].gcr;
+              return [`Total: ${total} units`, `GCR: $${(gcr/1000).toFixed(0)}K`];
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: { size: 11 }, color: cssVar("--ink3") }
+        },
+        y: {
+          stacked: true,
+          grid: { color: "rgba(100,116,139,.1)" },
+          ticks: { font: { size: 11 }, color: cssVar("--ink3") },
+          border: { display: false }
+        }
+      }
+    }
+  });
+}
+
+/* ═══════════════ DEPT CHART ═══════════════════════════════ */
+function buildDeptChart() {
+  const top = DEPTS.filter(d => d.c > 0).slice(0, 15);
+  const h = Math.max(300, top.length * 28 + 60);
+  const cv = document.getElementById("deptChart");
+  cv.style.height = h + "px";
+  cv.style.display = "block";
+  cv.style.width = "100%";
+
+  const ctx = cv.getContext("2d");
+  dChart = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: top.map(d => d.d.length > 22 ? d.d.slice(0, 22) + "…" : d.d),
+      datasets: [
+        {
+          label: "Essentials",
+          data: top.map(d => d.ess),
+          backgroundColor: "#0b7285",
+          stack: "s",
+        },
+        {
+          label: "Premium",
+          data: top.map(d => d.prem),
+          backgroundColor: "#5f3dc4",
+          stack: "s",
+        }
+      ]
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: items => top[items[0].dataIndex].d,
+            afterBody: items => {
+              const d = top[items[0].dataIndex];
+              return [`Total: ${d.c} units`, `GCR: $${(d.c_gcr/1000).toFixed(0)}K`];
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          stacked: true,
+          grid: { color: "rgba(100,116,139,.1)" },
+          ticks: { font: { size: 11 }, color: cssVar("--ink3") },
+          border: { display: false }
+        },
+        y: {
+          stacked: true,
+          grid: { display: false },
+          ticks: { font: { size: 11 }, color: cssVar("--ink3") }
+        }
+      }
+    }
+  });
+}
+
+/* ═══════════════ TABLE ════════════════════════════════════ */
+let sortCol = "c", sortDir = -1;
+
+function fmtN(n) { return n != null && n > 0 ? n.toLocaleString() : "—"; }
+function fmtGcr(n) {
+  if (!n || n === 0) return "—";
+  return n >= 1000 ? "$" + (n / 1000).toFixed(0) + "K" : "$" + n;
+}
+
+function renderTable() {
+  const rows = [...DEPTS].sort((a, b) => {
+    let va = a[sortCol], vb = b[sortCol];
+    if (typeof va === "string") return sortDir * va.localeCompare(vb);
+    va = va ?? -Infinity;
+    vb = vb ?? -Infinity;
+    return sortDir * (va - vb);
+  });
+
+  document.getElementById("dtbody").innerHTML = rows.map(d => {
+    const dim = d.c === 0;
+    const r = d.origRank;
+    const rankEl = r === 1 ? `<span class="rank r1">1</span>`
+                 : r === 2 ? `<span class="rank r2">2</span>`
+                 : r === 3 ? `<span class="rank r3">3</span>` : "";
+
+    let liftEl;
+    if (d.liftType === "new" && d.c > 0) {
+      liftEl = `<span class="badge badge-new">NEW</span>`;
+    } else if (d.lift !== null) {
+      const sign = d.lift >= 0 ? "+" : "";
+      liftEl = `<span class="badge badge-${d.liftType}">${sign}${Math.round(d.lift)}%</span>`;
+    } else {
+      liftEl = `<span class="badge badge-na">—</span>`;
+    }
+
+    return `<tr${dim ? ' style="opacity:.45"' : ""}>
+      <td class="dn" title="${d.d}">${rankEl}${d.d}</td>
+      <td class="num">${fmtN(d.oct)}</td>
+      <td class="num"><strong>${fmtN(d.c)}</strong></td>
+      <td class="num">${fmtN(d.ess)}</td>
+      <td class="num">${fmtN(d.prem)}</td>
+      <td class="num">${fmtGcr(d.c_gcr)}</td>
+      <td class="num">${liftEl}</td>
+    </tr>`;
+  }).join("");
+}
+
+function initTableSort() {
+  document.querySelectorAll("#dtbl th[data-col]").forEach(th => {
+    th.addEventListener("click", () => {
+      const col = th.dataset.col;
+      if (sortCol === col) sortDir *= -1;
+      else { sortCol = col; sortDir = -1; }
+      document.querySelectorAll("#dtbl th").forEach(h => h.classList.remove("sa", "sd"));
+      th.classList.add(sortDir === -1 ? "sd" : "sa");
+      renderTable();
+    });
+  });
+}
+
+function buildOctChart() {
+  const octWks = WEEKLY.filter(w => w.w.startsWith("Oct"));
+  const conWks = WEEKLY.filter(w => w.contest);
+  const octEss  = octWks.reduce((s, w) => s + w.ess,  0) / octWks.length;
+  const octPrem = octWks.reduce((s, w) => s + w.prem, 0) / octWks.length;
+  const conEss  = conWks.reduce((s, w) => s + w.ess,  0) / conWks.length;
+  const conPrem = conWks.reduce((s, w) => s + w.prem, 0) / conWks.length;
+
+  const tiles = [
+    { label: "Combined",   oct: octEss + octPrem, con: conEss + conPrem, color: "#d97706" },
+    { label: "Essentials", oct: octEss,            con: conEss,           color: "#0b7285" },
+    { label: "Premium",    oct: octPrem,           con: conPrem,          color: "#5f3dc4" },
+  ];
+  document.getElementById("octGrid").innerHTML = tiles.map(t => {
+    const pct = (t.con - t.oct) / t.oct * 100;
+    const sign = pct >= 0 ? "+" : "";
+    const cls  = pct >= 0 ? "up" : "down";
+    return `<div class="oct-tile">
+      <span class="oct-tile-swatch" style="background:${t.color}"></span>
+      <div class="oct-tile-label">${t.label}</div>
+      <div class="oct-tile-pct ${cls}">${sign}${Math.round(pct)}%</div>
+      <div class="oct-tile-detail">${t.oct.toFixed(1)} &rarr; ${t.con.toFixed(1)} units/wk</div>
+    </div>`;
+  }).join("");
+
+  const ink3 = cssVar("--ink3");
+  const ctx = document.getElementById("octChart").getContext("2d");
+  octChart = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: ["Essentials", "Premium"],
+      datasets: [
+        {
+          label: "October avg/wk",
+          data: [octEss, octPrem],
+          backgroundColor: ["rgba(11,114,133,.35)", "rgba(95,61,196,.35)"],
+          borderRadius: 4,
+        },
+        {
+          label: "Contest avg/wk",
+          data: [conEss, conPrem],
+          backgroundColor: ["#0b7285", "#5f3dc4"],
+          borderRadius: 4,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: "top", labels: { color: ink3, font: { family: "Inter", size: 11 }, boxWidth: 12, padding: 12 } },
+        tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.y.toFixed(1)} units/wk` } }
+      },
+      scales: {
+        x: { ticks: { color: ink3, font: { family: "Inter", size: 11 } }, grid: { display: false } },
+        y: { beginAtZero: true, ticks: { color: ink3, font: { family: "Inter", size: 11 } }, grid: { color: "rgba(100,116,139,.12)" } }
+      }
+    }
+  });
+}
+
+function redrawCharts() {
+  const c = cssVar("--ink3");
+  [wChart, dChart, octChart].forEach(ch => {
+    if (!ch) return;
+    Object.values(ch.options.scales).forEach(s => { if (s.ticks) s.ticks.color = c; });
+    ch.update();
+  });
+}
+
+/* ═══════════════ INIT ══════════════════════════════════════ */
+buildOctChart();
+buildWeeklyChart();
+buildDeptChart();
+renderTable();
+initTableSort();
+</script>
